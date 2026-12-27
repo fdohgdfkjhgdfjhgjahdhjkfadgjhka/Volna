@@ -1,0 +1,23 @@
+const {contextBridge,ipcRenderer}=require('electron')
+contextBridge.exposeInMainWorld('volna',{
+ seek:(f,k)=>ipcRenderer.send('seek16',f,k),
+ heart:(key,on)=>ipcRenderer.send('heart17',key,on),
+ onHeart:fn=>ipcRenderer.on('heart17',(_,key)=>fn(key)),
+ feature:(name,p)=>ipcRenderer.invoke('feature15',name,p),
+ wheel:delta=>ipcRenderer.send('wheel15',delta),
+ wheelLevel:fn=>ipcRenderer.on('wheelLevel',(_,n)=>fn(n)),
+ progress:fn=>ipcRenderer.on('progress',(_,t,d)=>fn(t,d)),
+ trim:fn=>ipcRenderer.on('trim16',()=>fn()),
+ action:name=>ipcRenderer.send('command',name),
+ listen:callback=>ipcRenderer.on('state',(_,state)=>callback(state)),
+ verse:(words,key,parts,repeated)=>ipcRenderer.send('verse',words,key,parts,repeated),
+ onVerse:fn=>ipcRenderer.on('verse',(_,words,parts)=>fn(words,parts)),
+ lines:(value,key)=>ipcRenderer.send('lines',value,key),
+ time:callback=>ipcRenderer.on('position',(_,sec)=>callback(sec)),
+ volume:n=>ipcRenderer.send('volume',n),
+ level:fn=>ipcRenderer.on('level',(_,n)=>fn(n)),
+ passport:n=>ipcRenderer.invoke('passport',n),
+ stats:days=>ipcRenderer.invoke('summary',days),
+ cover:()=>ipcRenderer.invoke('cover'),
+ lyrics:(key,automatic)=>ipcRenderer.invoke('lyrics',key,automatic)
+})

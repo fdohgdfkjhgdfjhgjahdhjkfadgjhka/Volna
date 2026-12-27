@@ -1,0 +1,62 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';img-src 'self' data: https://*.vkuserphoto.ru https://*.userapi.com https://*.vkuseraudio.net https://*.vk-cdn.net; style-src 'self' 'unsafe-inline'">
+<title>Волна</title><link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="shell20.css"><header>
+<strong><svg viewBox="0 0 32 32"><path d="M3 15v4M9 9v14M15 4v24M21 7v17M27 13v6"/></svg>Волна</strong>
+<button id="back" title="Назад (Alt + ←)" data-icon="M14 5l-7 7 7 7"></button>
+<nav><small>МЕДИАТЕКА</small><button id="catalog">Каталог</button><button id="player">Плеер</button><button id="lyrics">Текст</button><button id="stats">Статистика</button><button id="theme20">Оформление</button><button id="prefs20">Настройки</button><div id="dock20"><small>ТАЙМЕР СНА</small><select title="Таймер сна" id="sleep20" aria-label="Таймер сна"><option value="0">Выключен</option><option value="15">15 минут</option><option value="30">30 минут</option><option value="45">45 минут</option><option value="60">1 час</option><option value="90">1 ч 30 мин</option></select><button id="stop20" hidden></button></div></nav><span id="title20"></span>
+<div class="tools"><button id="sound" title="Звук и оформление" data-icon="M5 4v5m0 4v7M12 4v10m0 4v2M19 4v2m0 4v10M3 11h4m3 5h4m3-8h4"></button>
+<button id="login">Войти</button>
+<button id="compact" title="Компактный вид VK" data-icon="M3 4h18v16H3z M9 4v16"></button>
+<button id="island" title="Динамический остров" data-icon="M7 6h10a6 6 0 0 1 0 12H7A6 6 0 0 1 7 6zM7 12h.2M12 12h5"></button><button id="game" title="Игровой режим" data-icon="M8 6h8c3 0 4 2 5 7l1 5q-1 4-5 0l-2-2H9l-2 2q-4 4-5 0l1-5q1-7 5-7z M6 11h4m-2-2v4m7-2h.2M18 9h.2"></button>
+<button id="menu" title="Меню" data-icon="M5 12h.2M12 12h.2M19 12h.2"></button></div><div id="frame"><button id="minimize" title="Свернуть" data-icon="M5 12h14"></button><button id="zoom" title="Развернуть или восстановить" data-icon="M5 5h14v14H5z"></button><button id="hide" title="В трей" data-icon="M5 5l14 14M5 19L19 5"></button></div></header>
+<div id="bar" hidden></div>
+<main id="error" hidden><h2>Не удалось открыть VK</h2><p></p><button id="retry">Повторить</button></main>
+<main id="settings15" class="page15" hidden>
+<div class="head"><h2>Звук и оформление</h2><span id="meter15"></span></div>
+<section id="studio20"><h3>Персональная тема</h3><div id="pal20"></div><div class="custom20"><label>Акцент <input type="color" id="tint20"></label><label>Фон <input type="color" id="bg20"></label><label>Скругление <input id="round20" type="range" min="0" max="26"></label><button id="save20">Сохранить свою тему</button></div><div class="custom20"><label><input id="auto20" type="checkbox"> Автообновления</label><button id="check20">Проверить обновления</button><small id="status20"></small></div><details><summary>Источник обновлений</summary><input type="url" id="feed20" placeholder="https://…/latest.json или пустое поле"><button id="source20">Применить</button><small id="location20"></small></details></section><div class="grid15">
+<section><h3>Эквалайзер</h3><div id="presets15" class="tabs15"></div><div id="bands15"></div>
+<label><input type="checkbox" id="norm15"> Выравнивание громкости</label>
+<label><input type="checkbox" id="fade15"> Плавное начало и затухание</label>
+<small id="notice15"></small></section>
+<section><h3>Вывод звука</h3><select id="device15" aria-label="Устройство вывода"></select>
+<button id="mixer15">Микшер Windows ↗</button>
+<h3>Оформление</h3><button id="oled">OLED · чёрная тема</button>
+<label>Непрозрачность острова <span id="opacity15"></span><input id="alpha15" type="range" min="40" max="100"></label>
+<button id="transfer">Автоперенос при игре</button><button id="ultra">Ультраэкономия в игре</button>
+<small>Перенос работает при автоматическом игровом режиме. Ультраэкономия отключает эффекты и освобождает кэш обложек.</small>
+</section></div></main>
+
+<main id="stage" hidden>
+<div id="sleeve"><div id="platter"><div id="label18"><div class="fallback"><svg viewBox="0 0 32 32"><path d="M3 15v4M9 9v14M15 4v24M21 7v17M27 13v6"/></svg></div><img id="large" referrerpolicy="no-referrer" hidden></div></div><div id="arm"><i></i></div></div>
+<div class="copy">
+<div id="hero"><span id="status"></span><h1 id="song"></h1><div id="by"></div>
+<div class="row"><button id="openText" data-icon="M3 5h18M3 10h13M3 15h18M3 20h9">Текст песни</button><button id="fullscreen" title="Во весь экран · F11" data-icon="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"></button><button id="vinyl" title="Режим винила" data-icon="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M5 12q0-5 6-7"></button><button id="dynamic" title="Фон в цвет обложки" data-icon="M12 3C6 3 3 7 3 12s4 9 9 9q3 0 2-3t3-3c6 0 5-12-5-12Z M7 11h.3M10 7h.3M15 8h.3"></button></div></div>
+<div id="words" hidden><div class="head"><b id="lyricsTitle"></b><small id="pos"></small></div><div id="lines"></div>
+<div class="row"><button id="find">Найти в LRCLIB</button><button id="local">Открыть LRC</button><input id="file" type="file" accept=".lrc,.txt" hidden>
+<button id="sync" title="Вернуться к текущей строке" data-icon="M12 2v4m0 12v4M2 12h4m12 0h4M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0"></button></div>
+<small id="hint"></small></div>
+</div></main>
+<main id="historyPage" hidden>
+<div class="head" id="statHead"><h2>Моя статистика</h2><button id="passport">Паспорт месяца ↗</button><div class="row" id="periods"><button data-days="1">Сегодня</button><button data-days="7">Неделя</button><button data-days="30">30 дней</button><button data-days="365">Год</button></div></div>
+<section id="pass" hidden>
+<div class="passhead"><span>В О Л Н А　 /　 ИТОГИ</span><div class="row"><button id="older" title="Предыдущий месяц">‹</button><b id="month"></b><button id="newer" title="Следующий месяц">›</button></div></div>
+<div class="passgrid"><div><small>Время в музыке</small><h2 id="played"></h2><div id="days"></div><div id="calendar15"></div><small id="peak"></small></div>
+<div id="favorites"><small>Исполнитель месяца</small><h3 id="topArtist"></h3><small>Трек месяца</small><h3 id="topSong"></h3><small id="songArtist"></small></div></div>
+<div id="numbers"></div></section>
+<section class="summary"><div><span>ВРЕМЯ ПРОСЛУШИВАНИЯ</span><h2 id="total"></h2><small id="count"></small></div><div id="chart"></div></section>
+<div class="lists"><section><h3>Исполнители</h3><div id="artists"></div></section><section><h3>Треки</h3><div id="tracks"></div></section></div>
+<details id="library"><summary>Недавние и любимые</summary><div class="tabs15"><button id="recent15">Недавние</button><button id="likes15">Любимые</button><button id="plays15">Запуски за год</button></div><div id="songs15"></div></details>
+<div class="head"><small>Данные хранятся только на этом компьютере с момента включения учёта.</small><button id="history"></button></div></main>
+<footer><div id="timeline20"><time>0:00</time><input type="range" id="seek20" min="0" max="1000" value="0" aria-label="Позиция трека" disabled><time>0:00</time></div><div id="progress15" hidden><i></i></div><div id="bubble15" hidden></div>
+<div id="minihead"><span>ВОЛНА</span><i></i><span id="smallStatus"></span><button id="toIsland" title="Открыть остров" data-icon="M7 6h10a6 6 0 0 1 0 12H7A6 6 0 0 1 7 6z"></button></div><div class="details"><button id="art" title="Открыть плеер">♫<img id="image" referrerpolicy="no-referrer" hidden></button><div class="info"><b id="track"></b><small id="artist"></small></div></div>
+<div id="verse" hidden></div><div id="islandTools"><button id="islandLyrics" title="Открыть текст песни" data-icon="M4 5h16M4 10h11M4 15h16M4 20h8"></button><button id="display" title="Монитор и положение" data-icon="M3 4h18v13H3z M12 17v4 M8 21h8"></button><button id="pin" title="Закрепить раскрытым" data-icon="M7 3h10l-2 3v5l4 4H5l4-4V6z M12 15v6"></button></div>
+<div class="controls"><button id="prev" title="Предыдущий трек" data-icon="M5 5v14M19 5L8 12l11 7z"></button>
+<button id="toggle" title="Воспроизвести или приостановить"></button><button id="next" title="Следующий трек" data-icon="M19 5v14M5 5l11 7-11 7z"></button></div>
+<span id="paused">На паузе</span><div id="level"><input id="volume" aria-label="Громкость" type="range" min="0" max="100" value="50"><span id="percent"></span></div><div class="right"><button id="music" title="На главную VK Музыки" data-icon="M9 17V6l11-2v11M9 17a3 3 0 1 1-3-3h3M20 15a3 3 0 1 1-3-3h3"></button>
+<button id="reload" title="Обновить (F5)" data-icon="M20 11a8 8 0 1 0-2 6M20 4v7h-7"></button>
+<button id="presence" title="Music Presence для Discord" data-icon="M6 6Q12 3 18 6Q22 12 21 17L17 19l-2-2M9 17l-2 2-4-2Q2 12 6 6 M7 15Q12 18 17 15 M9 11v1M15 11v1"></button>
+<button id="mute" title="Выключить или включить звук"></button>
+<button id="mini" title="Мини-плеер" data-icon="M3 4h18v16H3z M11 11h7v6h-7z"></button></div></footer>
+<script src="lyrics.js"></script><script src="ui.js"></script><script src="shell20.js"></script></html>
+

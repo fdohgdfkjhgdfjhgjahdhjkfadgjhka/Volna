@@ -1,0 +1,20 @@
+html,body,#page_wrap,#layout_wrapper_root,#spa_root{min-width:0!important;background:#101117!important;color-scheme:dark}
+#layout_sidebar,#side_bar,#page_header_cont,#stl_left,#stl_side,#chat_onl_wrap,#chat_onl,#footer{display:none!important}
+#page_layout,#page_layout>div:has(>#page_body),#page_body,#spa_layout_content{display:block!important;box-sizing:border-box!important;min-width:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;float:none!important}
+#page_layout{padding:0 20px 20px!important;max-width:1370px!important;margin:auto!important}
+#spa_layout_content section{background:#191b25!important;box-shadow:0 0 0 1px #ffffff0b!important;border-radius:17px!important}
+#spa_layout_content [role=tab]{border-radius:9px!important;padding:6px 12px!important;color:#aaaec4!important}
+#spa_layout_content [role=tab][aria-selected=true]{color:#dbceff!important;background:#39314f!important}
+#spa_layout_content [role=tab]:hover{color:white!important}
+#spa_layout_content .vkuiSearch__field{background:#10121b!important;border-radius:10px!important}
+#spa_layout_content .vkuiSearch__field:focus-within{box-shadow:0 0 0 1px #b594ff!important}
+#spa_layout_content section:nth-child(n+4){content-visibility:auto;contain-intrinsic-size:auto 270px}
+html{scrollbar-color:#45465b #101117;scrollbar-width:thin}
+@media(max-width:940px){#page_layout{padding:0 8px!important}#spa_layout_content [role=tab]{padding:4px 6px!important}}
+/* VK copies the player into a fixed sibling. Its original 48px header is hidden. */
+#spa_layout_content>div[style*="fixed"]:has(>div>section){
+ top:16px!important;
+ background:var(--volna-catalog-bg,#101117)!important;
+ box-shadow:0 -16px var(--volna-catalog-bg,#101117);
+}
+#spa_layout_content>div[style*="fixed"]:has(>div>section)>div>section{border-radius:14px!important}

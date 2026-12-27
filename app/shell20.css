@@ -1,0 +1,60 @@
+:root{--base:#101618;--mint:#a7eac8;--curve:16px;--rail:196px;--panel:color-mix(in srgb,var(--mint) 6%,var(--base));--wash:color-mix(in srgb,var(--mint) 14%,var(--base));--dim:#a5afb3}
+body{background:var(--base);font-family:"Segoe UI Variable Text","Segoe UI";--accent:var(--mint)}
+body:not(.mini) #stage{--accent:var(--art20,var(--mint))}
+body:not(.mini) header{height:70px;padding-left:var(--rail);gap:10px;background:var(--base)}
+header strong{position:absolute;left:22px;font-size:25px;letter-spacing:-1.1px}
+header strong:after{content:"2.0";font-size:10px;letter-spacing:.3px;color:var(--mint);align-self:flex-start;margin-top:3px}
+#title20{font-size:20px;letter-spacing:-.6px;font-weight:650}
+#back{margin-left:10px}
+nav{position:fixed;inset:70px auto 100px 0;width:var(--rail);padding:16px 12px;flex-direction:column;align-items:stretch;gap:6px;app-region:no-drag;border-right:1px solid var(--line);overflow:auto;scrollbar-width:none}
+nav small{font-size:10px;font-weight:650;color:#9daead;letter-spacing:1.55px;margin:6px 12px 12px}
+nav button{justify-content:flex-start;gap:12px;padding:0 14px;min-height:42px;font-weight:500;color:#bdc7cb;border-radius:min(13px,var(--curve))}
+nav button svg{width:19px;height:19px;stroke-width:1.65}
+nav button.active{background:var(--mint);color:#101518;font-weight:650}
+#theme20{margin-top:20px}
+#dock20{margin-top:auto;padding-top:22px}
+#dock20 select,#stop20{border-radius:11px;width:100%;background:var(--panel);font:500 13px "Segoe UI";color:var(--mint);padding:10px;border:1px solid var(--line)}
+body:not(.mini) main{left:var(--rail);bottom:100px}
+body.cinema #stage{left:0}
+body:not(.mini) footer{height:100px;background:linear-gradient(100deg,var(--wash),var(--panel) 40%,var(--base));padding:0 26px}
+body:not(.mini) footer .controls{position:absolute;left:50%;top:9px;transform:translateX(-50%);gap:14px}
+body:not(.mini) #toggle{height:44px;width:44px}
+body:not(.mini) footer .right,body:not(.mini) footer .details{width:29%;gap:8px}
+body:not(.mini) footer .details{gap:15px}
+body:not(.mini) #art{width:62px;height:62px;border-radius:var(--curve)}
+body:not(.mini) footer .right button{min-width:32px;padding:0 5px}
+#timeline20{position:absolute;bottom:15px;left:31%;width:38%;display:flex;align-items:center;gap:11px;font-size:11px;font-variant-numeric:tabular-nums;color:#c0cccb}
+#seek20{appearance:none;flex:1;min-width:0;background:linear-gradient(to right,var(--mint) var(--at,0%),#ffffff29 var(--at,0%)) center/100% 4px no-repeat;height:20px;cursor:pointer}
+#seek20::-webkit-slider-thumb{appearance:none;background:var(--mint);width:10px;height:10px;border-radius:50%}
+#seek20:disabled{opacity:.42;cursor:default}
+.mini #timeline20,.game #timeline20{display:none}
+body.game:not(.mini) footer .controls{top:26px}
+#stage:not([hidden]){padding-inline:5%;gap:4vw;background:radial-gradient(ellipse at 18% 44%,color-mix(in srgb,var(--accent) 25%,var(--base)),transparent 68%),var(--base)}
+body:not(.game):not(.cinema) #stage{grid-template-columns:min(43%,calc(100vh - 255px)) minmax(0,1fr)}
+#stage .row{flex-wrap:wrap}
+#stage h1{font-size:clamp(28px,3.55vw,72px)}
+#historyPage,.page15{padding:18px 4% 34px}
+#studio20,.grid15 section,.lists section,.summary{padding:22px;background:var(--panel);border-radius:var(--curve);border:1px solid var(--line)}
+#studio20{margin-top:20px}
+#studio20 h3{margin:0 0 16px}
+#pal20{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+#pal20 button{flex-direction:column;height:96px;font-size:13px;border:1px solid #ffffff1a;color:white;border-radius:var(--curve)}
+#pal20 button:before{content:"";width:30px;height:30px;border-radius:50%;background:var(--sw);box-shadow:0 0 0 5px color-mix(in srgb,var(--sw) 13%,transparent)}
+#pal20 .chosen{border-color:var(--sw);color:var(--sw)}
+.custom20{display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin:20px 0;padding-top:20px;border-top:1px solid var(--line)}
+.custom20 label{display:flex;align-items:center;gap:8px;font-size:13px}
+#studio20 input{accent-color:var(--mint);cursor:pointer}
+#studio20 input[type=color]{border:0;background:none;width:38px;height:32px}
+#studio20 :is(.custom20,details) button{background:var(--wash);color:var(--mint);font-size:13px}
+#studio20 #save20{background:var(--mint);color:#111819}
+#studio20 summary{cursor:pointer;color:var(--dim);font-size:13px}
+#feed20{width:100%;margin:12px 0;border-radius:10px;padding:9px;background:var(--base);border:1px solid #ffffff24;color:white}
+#studio20 small{white-space:normal;overflow-wrap:anywhere}
+body.oled{--base:#000}
+body.oled:not(.mini) :is(header,footer,#stage){background:black}
+@media(max-width:1079px){:root{--rail:76px}nav button{justify-content:center;padding:0;font-size:0;gap:0}nav small,header strong:after{display:none}header strong{font-size:0}#dock20 select{font-size:11px;padding:6px 0}#stop20{font-size:11px;padding:0}#pal20{grid-template-columns:repeat(3,1fr)}.grid15{grid-template-columns:1fr}body:not(.mini) footer .right{gap:2px}}
+@media(max-height:680px){nav{gap:2px;padding-block:4px}nav button{min-height:34px}#theme20{margin-top:6px}#dock20{padding-top:6px}#stage #hero .row{margin-top:10px}#stage h1{font-size:30px}}
+@media(prefers-reduced-motion:no-preference){body:not(.game):not(.sleep17) nav button{transition:background .16s,color .16s}}
+
+
+#timeline20.empty time{visibility:hidden}#timeline20.empty #seek20::-webkit-slider-thumb{opacity:0}body:not(.mini) #timeline20.empty{opacity:.55}

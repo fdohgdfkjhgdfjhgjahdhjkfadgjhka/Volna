@@ -1,0 +1,10 @@
+dist/
+*.log
+*.tmp
+*.dmp
+*.exe
+*.zip
+*.pem
+!app/public.pem
+.env*
+node_modules/

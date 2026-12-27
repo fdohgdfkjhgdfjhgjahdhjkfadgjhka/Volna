@@ -1,0 +1,7 @@
+{
+  "name": "volna",
+  "productName": "Волна",
+  "version": "2.0.1",
+  "main": "main.js",
+  "private": true
+}
