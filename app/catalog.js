@@ -62,12 +62,12 @@ if(process.isMainFrame&&/^https:\/\/(www\.)?vk\.(ru|com)\//.test(location.href))
      const gain=Math.max(0,Math.min(1,t/1.2,(d-t)/1.6))
      if(gain!==graph.last){graph.fade.gain.setTargetAtTime(gain,context.currentTime,.075);graph.last=gain}
     }
-    if(config.game||!rate)return
+    if((config.game||!rate)&&!force)return
     const tick=Math.floor(t*rate)
     if(!force&&lastTick===tick)return
     lastTick=tick
     let beat=false
-    if(config.bass&&graph?.active&&!a.paused&&!a.muted&&a.volume>0){
+    if(rate&&!config.game&&config.bass&&graph?.active&&!a.paused&&!a.muted&&a.volume>0){
      graph.low??=new Float32Array(9)
      graph.meter.smoothingTimeConstant=.22
      graph.meter.getFloatFrequencyData(graph.low)
@@ -173,6 +173,7 @@ if(process.isMainFrame&&/^https:\/\/(www\.)?vk\.(ru|com)\//.test(location.href))
      publish(audio,true)
      return [audio.currentTime,audio.duration]
     }
+    if(action==='timeline')return [audio.currentTime,audio.duration]
     if(action==='position')return audio.currentTime
     if(action==='seek'&&Number.isFinite(n)&&n>=3&&n<audio.duration-3&&audio.currentTime<4){
      audio.currentTime=n

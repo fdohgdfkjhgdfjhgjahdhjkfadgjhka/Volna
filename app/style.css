@@ -177,7 +177,7 @@ body.cinema.noCursor,body.cinema.noCursor *{cursor:none!important}
 
 #platter,#label18{position:absolute;inset:0}
 .game #vinyl{display:none}
-#vinyl.active{background:var(--wash);color:var(--accent)}
+#presence[aria-pressed="true"],#vinyl.active{background:var(--wash);color:var(--accent)}
 .vinyl #sleeve{border-radius:8%;background:linear-gradient(140deg,#35353f,#15151d 74%);box-shadow:inset 0 2px 2px #ffffff20,0 24px 55px #0006}
 .vinyl #platter{inset:6% 12% 6% 1.8%;aspect-ratio:1;border-radius:50%;background:conic-gradient(from 25deg,#0002,#cdcfff25 15%,#0001 26%,#0002 50%,#cdcfff24 65%,#0001 76%,#0002),repeating-radial-gradient(circle,#121217 0 1px,#24242b 1px 2px,#121216 2px 3px);box-shadow:0 6px 16px #000b,inset 0 0 0 5px #09090d,inset 0 0 0 6px #44444b}
 .vinyl #label18{inset:28%;border-radius:50%;overflow:hidden;box-shadow:0 0 0 5px #121218,0 0 0 6px #ffffff24;animation:rotate18 12s linear infinite paused}

@@ -267,6 +267,9 @@ volna.trim(()=>{
 volna.listen(s=>{
  const last=state;state=s
  const changed=s.title!==last.title||s.artist!==last.artist
+ const rpc=el('presence')
+ rpc.setAttribute('aria-pressed',String(s.options.discord))
+ rpc.title=s.options.discord?'Скрыть трек в Discord':'Показывать трек в Discord'
  const game=s.options.game
  const vinyl=s.options.vinyl&&!game&&s.page==='player'&&!s.mini
  document.body.classList.toggle('vinyl',vinyl)

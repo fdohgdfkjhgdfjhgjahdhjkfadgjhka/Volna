@@ -12,14 +12,58 @@ app.enableSandbox()
 app.commandLine.appendSwitch('js-flags','--optimize-for-size')
 app.commandLine.appendSwitch('disable-features','BackForwardCache')
 const compactCSS=fs.readFileSync(path.join(__dirname,'compact.css'),'utf8')
-const presence=path.join(process.env.LOCALAPPDATA,'Music Presence','latest','Music Presence.exe')
+const rpc=require('./discord'),discord=rpc(undefined,(status,fallback=0,code=0,cover=false)=>{
+ if(test)return
+ try{fs.writeFileSync(path.join(app.getPath('userData'),'discord-status.json'),JSON.stringify({status,fallback,code,cover,time:Date.now()}))}catch{}
+},async url=>{
+ const res=await net.fetch(url,{method:'HEAD',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(4500)})
+ return res.ok&&res.headers.get('content-type')?.startsWith('image/')
+})
+function readMusic(){
+ const m=navigator.mediaSession.metadata
+ const header=document.querySelector('#page_header')
+ const label=header?.querySelector('[aria-label="Аудиоплеер"]')?.textContent?.split(' — ')||[]
+ const title=m?.title?.slice(0,200)||label[1]?.slice(0,120)||''
+ const artist=m?.artist?.slice(0,200)||(label.length>1?label[0].slice(0,120):'')
+ const actions=Array.from(document.querySelectorAll('#page_header button'),b=>b.textContent.trim())
+ let album=m?.album?.trim().slice(0,120)||'',audioId=''
+ const audioLink=root=>Array.from(root?.querySelectorAll('a[href*="/audio"]')||[]).find(a=>/^\/audio-?\d+_\d+\/?$/.test(a.pathname)&&a.textContent.trim()===title)
+ let link=audioLink(header),row
+ if(!link&&title){
+  const active=document.querySelector('#spa_layout_content [aria-label="Приостановить"], #page_body [aria-label="Приостановить"]')
+  for(let n=0,r=active?.parentElement;r&&n<7;n++,r=r.parentElement){
+   if(r.querySelectorAll('[aria-label="Начать прослушивание"]').length>1)break
+   link=audioLink(r)
+   if(link){row=r;break}
+  }
+ }
+ if(!link&&title&&artist){
+  const base=document.querySelector('#spa_layout_content')||document.getElementById('page_body')
+  for(const a of base?.querySelectorAll('a[href*="/audio"]')||[]){
+   if(!/^\/audio-?\d+_\d+\/?$/.test(a.pathname)||a.textContent.trim()!==title)continue
+   for(let n=0,r=a.parentElement;r&&n<7;n++,r=r.parentElement){
+    if(r.querySelectorAll('a[href^="/audio"]').length>2)break
+    const names=Array.from(r.querySelectorAll('a[href*="/artist/"],a[href*="performer="]'),el=>el.textContent.trim()).join(', ')
+    if(names&&names.toLowerCase()===artist.toLowerCase()){link=a;row=r;break}
+   }
+   if(link)break
+  }
+ }
+ if(link)audioId=link.pathname.slice(6).replace(/\/$/,'')
+ if(/^(популярное|популярные треки|моя музыка|мои треки|мои аудиозаписи|рекомендации|новинки|для вас|музыка|vk music|vk музыка|vk микс|мой микс|поиск|результаты поиска|чарт|недавно прослушанные|мои плейлисты|избранное|все треки|подборки|плейлисты)$/i.test(album))album=''
+ const linkedAlbum=(row||header)?.querySelector('a[href*="/music/album/"],a[href*="/album/"]')?.textContent.trim().slice(0,120)||''
+ if(linkedAlbum)album=linkedAlbum
+ return {title,artist,album,audioId,images:Array.from(m?.artwork||[]).slice(0,24).map(a=>[a.src?.slice(0,2048),a.sizes?.slice(0,100)]),
+ playing:actions.includes('Приостановить'),signed:!!document.querySelector('#layout_sidebar a[href="/im"],#page_body [role=tab],#page_header [aria-label="Аудиоплеер"]')}
+}
 let mini=false,normalBounds,maximized=false,signed=false,track={},playing=false,idle,asleep=false,resize,refresh
 let win,view,c,tray,quitting=false,error='',target=music,ready=false,compact=true
 const prefs=path.join(app.getPath('userData'),'display-v2.json')
 try {compact=JSON.parse(fs.readFileSync(prefs)).compact===true} catch {}
 const settingsFile=path.join(app.getPath('userData'),'options-12.json')
-let options={vinyl:true,live:true,bass:false,dynamic:true,history:true,game:false,auto:true,autoLyrics:true,oled:false,transfer:true,ultra:false}
-try{const old=JSON.parse(fs.readFileSync(settingsFile));for(const key of Object.keys(options))if(typeof old[key]==='boolean')options[key]=old[key]}catch{}
+let options={discord:false,vinyl:true,live:true,bass:false,dynamic:true,history:true,game:false,auto:true,autoLyrics:true,oled:false,transfer:true,ultra:false}
+let discordPrefs=rpc.preferences()
+try{const old=JSON.parse(fs.readFileSync(settingsFile));discordPrefs=rpc.preferences(old.discordPrefs);for(const key of Object.keys(options))if(typeof old[key]==='boolean')options[key]=old[key]}catch{}
 const history=require('./history')(path.join(app.getPath('userData'),'history-v1.json'),options.history)
 let volumeRefresh
 
@@ -194,7 +238,7 @@ function option(key){
   options.game=manualGame;sizeIsland(false)
  }else options[key]=!options[key]
  if(key==='auto'){if(!options.auto)setAuto(false);watchGame()}
- try{fs.writeFileSync(settingsFile,JSON.stringify({...options,game:manualGame}))}catch{}
+ try{fs.writeFileSync(settingsFile,JSON.stringify({...options,game:manualGame,discordPrefs}))}catch{}
  if(key==='autoLyrics'&&!options.autoLyrics)service?.cancel()
  if(key==='oled')layout();if(key==='vinyl')syncProgress(true)
  if(key==='transfer'||key==='live')sizeIsland()
@@ -231,6 +275,12 @@ function show(){
 function update(){
   if(!ready||quitting||win.isDestroyed())return
   syncProgress()
+  if(discord.sync(track,!test&&options.discord&&playing&&!asleep,discordPrefs)){
+   const activeTrack=track
+   c.executeJavaScript('window.__volnaAudio13?.("timeline")').then(pair=>{
+    if(track===activeTrack&&Array.isArray(pair))discord.progress(pair[0],pair[1])
+   }).catch(()=>{})
+  }
   if(asleep){sendIsland();return}
   const url=c.getURL()
   const changed=lastKey!==JSON.stringify([track.artist,track.title])
@@ -246,7 +296,7 @@ function update(){
   trimGame();watchGame()
   syncClock(changed)
   sendIsland()
-  sendShell({...track,options,cinema,island:false,islandEnabled:island,expanded:false,autoActive,page,visible:visible(),playing,muted:c.isAudioMuted(),signed,mini,compact,host:allowed(url)?new URL(url).hostname:'',back:c.navigationHistory.canGoBack(),loading:c.isLoadingMainFrame(),error})
+  sendShell({...track,options,discordPrefs,cinema,island:false,islandEnabled:island,expanded:false,autoActive,page,visible:visible(),playing,muted:c.isAudioMuted(),signed,mini,compact,host:allowed(url)?new URL(url).hostname:'',back:c.navigationHistory.canGoBack(),loading:c.isLoadingMainFrame(),error})
   setCatalogVisible(!error&&!mini&&!asleep&&page==='catalog'&&visible())
 }
 function go(url){
@@ -470,18 +520,15 @@ function setMini(){setMode(mini?'normal':'mini')}
 async function inspect(){
  if(quitting||c.isDestroyed()||c.isLoadingMainFrame()||!allowed(c.getURL()))return
  const source=c,url=c.getURL()
- const data=await c.executeJavaScript(`(()=>{
-  const m=navigator.mediaSession.metadata
-  const label=document.querySelector('#page_header [aria-label="Аудиоплеер"]')?.textContent?.split(' — ')||[]
-  const actions=Array.from(document.querySelectorAll('#page_header button'),b=>b.textContent.trim())
-  return {title:m?.title?.slice(0,200)||label[1]?.slice(0,120)||'',artist:m?.artist?.slice(0,200)||(label.length>1?label[0].slice(0,120):''),cover:m?.artwork?.[m.artwork.length-1]?.src||'',
-   playing:actions.includes('Приостановить'),signed:!!document.querySelector('#layout_sidebar a[href="/im"],#page_body [role=tab],#page_header [aria-label="Аудиоплеер"]')}
- })()`).catch(()=>null)
+ const data=await c.executeJavaScript('('+readMusic.toString()+')()').catch(()=>null)
  if(!data||quitting||asleep||source!==c||c.isDestroyed()||c.getURL()!==url)return
- if(typeof data.title!=='string'||typeof data.artist!=='string'||typeof data.cover!=='string')return
+ if(typeof data.title!=='string'||typeof data.artist!=='string'||!Array.isArray(data.images))return
  signed=data.signed
  playing=data.playing
- track={title:data.title,artist:data.artist,cover:/^https:\/\/[\w.-]+\.(vkuserphoto\.ru|userapi\.com|vkuseraudio\.net|vk-cdn\.net)\//i.test(data.cover)?data.cover:''}
+ const same=track.title===data.title&&track.artist===data.artist
+ track={title:data.title,artist:data.artist,cover:rpc.bestCover(data.images)||(same&&track.cover)||'',
+  album:typeof data.album==='string'&&data.album||(same&&track.album)||'',
+  audioId:/^-?\d+_\d+$/.test(data.audioId)?data.audioId:(same&&track.audioId)||''}
  tray.setToolTip((track.title?track.artist+' — '+track.title:'Волна • VK Музыка').slice(0,120))
  update()
 }
@@ -521,6 +568,7 @@ function menu(){
   {type:'separator'},
   {label:'Звук и оформление',click:()=>{show();if(mini)setMini();switchPage('sound')}},
   {label:'Показывать остров',type:'checkbox',checked:island,click:()=>setIsland()},
+  {label:'Показывать трек в Discord',type:'checkbox',checked:options.discord,click:()=>option('discord')},
   {label:'Автопоиск текста в LRCLIB',type:'checkbox',checked:options.autoLyrics,click:()=>option('autoLyrics')},
   {label:'Остров · монитор и положение',submenu:islandMenu()},
   {label:'Переносить остров с игрового экрана',type:'checkbox',checked:options.transfer,enabled:options.auto,click:()=>option('transfer')},
@@ -546,7 +594,7 @@ function menu(){
     release()
   }},
   {label:'Свернуть в трей',click:()=>win.hide()},
-  {label:'О программе',click:()=>dialog.showMessageBox(win,{title:'Волна',message:'Волна 2.0.1',detail:'Неофициальное приложение для сайта VK Музыки. Вход и воспроизведение обеспечивает VK. После входа нажмите «Музыка». Крестик скрывает окно в трее. Для завершения выберите «Выход».'})},
+  {label:'О программе',click:()=>dialog.showMessageBox(win,{title:'Волна',message:'Волна 2.2.2',detail:'Неофициальное приложение для сайта VK Музыки. Вход и воспроизведение обеспечивает VK. После входа нажмите «Музыка». Крестик скрывает окно в трее. Для завершения выберите «Выход».'})},
   {type:'separator'},{label:'Выход',click:()=>app.quit()}
  ])
 }
@@ -562,10 +610,7 @@ function command(name){
   win.setFullScreen(!win.isFullScreen())
  }
  break
- case 'presence':
- if(fs.existsSync(presence))require('electron').shell.openPath(presence)
- else dialog.showMessageBox(win,{message:'Для Discord нужен Music Presence',detail:'Выберите Volna.Desktop в списке плееров Music Presence.'})
- break
+ case 'presence':option('discord');break
  case 'toggle':case 'prev':case 'next':player(name);break
  case 'compact':setCompact();break
  case 'mute':c.setAudioMuted(!c.isAudioMuted());update();break
@@ -622,7 +667,7 @@ function mount(){
  c.on('did-fail-load',(_,code,description,url,main)=>{
    if(main&&code!==-3){error='Проверьте подключение к интернету. '+description;update()}
  })
- c.on('render-process-gone',()=>{error='Страница закрылась. Откройте её заново.';update()})
+ c.on('render-process-gone',()=>{playing=false;track={};error='Страница закрылась. Откройте её заново.';update()})
  bindKeys(c)
 }
 function release(){
@@ -708,6 +753,13 @@ function featureIPC(){
 
  ipcMain.handle('feature15',async(e,name,p)=>{
   if(e.sender!==ui)return
+  if(name==='discordPrefs'&&p&&typeof p==='object'){
+   const next=rpc.preferences(p)
+   try{fs.writeFileSync(settingsFile,JSON.stringify({...options,game:manualGame,discordPrefs:next}))}catch{return false}
+   discordPrefs=next
+   update()
+   return true
+  }
   if(name==='studio')return studio.apply(p)
   if(name==='listen'&&typeof p?.title==='string'&&typeof p.artist==='string'){
    const song={artist:p.artist.slice(0,200),title:p.title.slice(0,200)}
@@ -739,6 +791,7 @@ function featureIPC(){
   if(typeof n==='number'&&overlayReady){rememberVolume(n);if(n>0)c.setAudioMuted(false);sendLevel(n);overlay.webContents.send('wheelLevel',n)}
  })
  ipcMain.on('progress',(e,t,d,beat)=>{
+  if(e.sender===c&&playing&&options.discord)discord.progress(t,d)
   if(e.sender!==c||options.game||!Number.isFinite(t)||!Number.isFinite(d)||t<0||t>d||d<=0||d>86400)return
   const now=Date.now()
   if(now-progressAt<125&&Math.abs(t-lastProgress)<.12)return
@@ -886,6 +939,15 @@ async function check(){
  try{
   await poll('music',25000)
   result.toolbar=ready
+  if(ready)result.discordSettings=await ui.executeJavaScript(`(async()=>{
+   document.getElementById('prefs20').click()
+   await new Promise(resolve=>setTimeout(resolve,300))
+   const field=document.getElementById('rpcCaption')
+   field.value='Test'
+   field.dispatchEvent(new Event('input'))
+   await new Promise(resolve=>setTimeout(resolve,700))
+   return field.offsetWidth>0&&field.value==='Test'
+  })()`).catch(()=>false)&&discordPrefs.caption==='Test'
   if(ready)await Promise.race([ui.executeJavaScript("document.getElementById('login').click()").catch(()=>false),pause(2000)])
   await poll('loginOptions',24000)
   result.menu=menu().items.length
@@ -894,6 +956,7 @@ async function check(){
 app.on('before-quit',e=>{
  if(quitting)return
  quitting=true
+ discord.stop()
  flushVolume();clearTimeout(quietTimer)
  clearTimeout(stopDelay);clearTimeout(hoverDelay)
  monitor?.stdin.end()

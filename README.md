@@ -1,8 +1,14 @@
-# Волна 2.0.1
+# Волна 2.2.2
 
-[Сайт](https://fdohgdfkjhgdfjhgjahdhjkfadgjhka.github.io/Volna/) · [Скачать для Windows x64](https://github.com/fdohgdfkjhgdfjhgjahdhjkfadgjhka/Volna/releases/download/v2.0.1/Volna-2.0.1-Setup-x64.exe) · [Все релизы](https://github.com/fdohgdfkjhgdfjhgjahdhjkfadgjhka/Volna/releases) · [Сообщить об ошибке](https://github.com/fdohgdfkjhgdfjhgjahdhjkfadgjhka/Volna/issues/new)
+[Сайт](https://fdohgdfkjhgdfjhgjahdhjkfadgjhka.github.io/Volna/) · [Скачать для Windows x64](https://github.com/fdohgdfkjhgdfjhgjahdhjkfadgjhka/Volna/releases/download/v2.2.2/Volna-2.2.2-Setup-x64.exe) · [Все релизы](https://github.com/fdohgdfkjhgdfjhgjahdhjkfadgjhka/Volna/releases) · [Сообщить об ошибке](https://github.com/fdohgdfkjhgdfjhgjahdhjkfadgjhka/Volna/issues/new)
 
 Неофициальный настольный клиент VK Музыки для Windows x64. Каталог и воспроизведение предоставляет VK. В приложении есть плавающий мини-плеер, темы, эквалайзер, тексты и локальная статистика. Пользовательские функции описаны в [руководстве](README-RU.txt).
+
+## Discord в версии 2.2.2
+
+Включите «Показывать трек в Discord» в настройках плеера. Выберите статус в списке друзей, добавьте подпись и решите, показывать ли альбом и кнопку. Кнопку видят другие пользователи. Если нет прямой ссылки на трек, она откроет поиск в VK.
+
+Волна проверяет длинные ссылки на обложки VK. Если обложку загрузить не удалось, плеер использует значок VK Музыки. На паузе статус исчезает.
 
 ## Сборка из исходников
 
@@ -25,9 +31,8 @@ node --test test.cjs
 
     https://github.com/fdohgdfkjhgdfjhgjahdhjkfadgjhka/Volna/releases/latest/download/latest.json
 
-- GameMode.cs проверяет полноэкранный режим, Output.cs перечисляет устройства воспроизведения и управляет маршрутизацией звука через Windows. Приложение может запускать установленную Music Presence по кнопке.
+- GameMode.cs проверяет полноэкранный режим, Output.cs перечисляет устройства воспроизведения и управляет маршрутизацией звука через Windows. Кнопка Discord в плеере и пункт «Показывать трек в Discord» в трее включают передачу названия, исполнителя, ссылки на обложку и времени воспроизведения в настольный Discord через локальный IPC. На паузе статус снимается. Используется публичный ID VK Music из D3rise/discord-vkmusic. По умолчанию функция выключена.
 
 ## Состояние проверки
 
 Проверены тесты Node, сборка приложения и контрольные сценарии на тестовой странице Electron. Установка и переход с предыдущей версии на чистой Windows ещё не проверены. Установщик не подписан сертификатом Authenticode. Для проверки файла используйте SHA-256 из релиза. Подпись манифеста обновления проверяется отдельно.
-

@@ -16,7 +16,7 @@ async function search({artist,title}){
    const url=new URL('https://lrclib.net/api/search')
    url.searchParams.set('track_name',title)
    url.searchParams.set('artist_name',artist.split(/,| feat\.? /i)[0].trim())
-   const r=await net.fetch(url.href,{signal:ctrl.signal,credentials:'omit',redirect:'error',headers:{'User-Agent':'Volna/2.0.1 (Windows desktop music player)'}})
+   const r=await net.fetch(url.href,{signal:ctrl.signal,credentials:'omit',redirect:'error',headers:{'User-Agent':'Volna/2.2.2 (Windows desktop music player)'}})
    if(!r.ok)throw Error('offline')
    const data=await r.json()
    const norm=s=>String(s).normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase().replaceAll('ё','е')

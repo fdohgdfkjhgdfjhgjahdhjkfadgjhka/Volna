@@ -58,3 +58,12 @@ body.oled:not(.mini) :is(header,footer,#stage){background:black}
 
 
 #timeline20.empty time{visibility:hidden}#timeline20.empty #seek20::-webkit-slider-thumb{opacity:0}body:not(.mini) #timeline20.empty{opacity:.55}
+#rpc22{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px 36px}
+#rpc22 label{margin:12px 0;font-size:14px;cursor:pointer}
+#rpc22 h3{margin:0;color:var(--mint)}
+#rpc22 div+div label:first-child{margin-top:0}
+#rpc22 :is(select,input[type=text]){width:100%;display:block;background:var(--base);color:inherit;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:6px 0 0;font:inherit;user-select:text}
+#rpc22 :focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+#rpc22 small{display:block;overflow-wrap:anywhere;opacity:.82}
+#rpc22 #rpcSummary{color:var(--mint)}
+@media(max-width:890px){#rpc22{grid-template-columns:1fr}}

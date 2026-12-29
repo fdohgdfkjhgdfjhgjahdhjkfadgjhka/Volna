@@ -72,3 +72,37 @@
  seek.onpointerup=seek.onpointercancel=seek.onblur=()=>{drag=false}
  volna.action('ready')
 })()
+;(()=>{
+ const enabled=el('rpcEnabled'),album=el('rpcAlbum'),button=el('rpcButton')
+ const display=el('rpcDisplay'),caption=el('rpcCaption'),summary=el('rpcSummary')
+ let latest,pending,seq=0
+ function preview(){
+  const info=[caption.value.trim(),album.checked&&latest?.album].filter(Boolean).join(' · ')||'VK Музыка'
+  summary.textContent=enabled.checked?'Подпись в профиле — '+info:'Показ трека выключен'
+ }
+ function save(){
+  clearTimeout(pending)
+  pending=null
+  const n=++seq
+  volna.feature('discordPrefs',{display:+display.value,album:album.checked,button:button.checked,caption:caption.value}).then(ok=>{
+   if(n===seq&&!ok)summary.textContent='Не удалось сохранить настройки Discord'
+  })
+  preview()
+ }
+ enabled.onchange=()=>volna.action('presence')
+ album.onchange=button.onchange=display.onchange=save
+ caption.oninput=()=>{preview();clearTimeout(pending);pending=setTimeout(save,450)}
+ caption.onblur=()=>{if(pending)save()}
+ caption.onkeydown=e=>{if(e.key==='Enter')caption.blur()}
+ volna.listen(s=>{
+  if(!s.discordPrefs)return
+  latest=s
+  enabled.checked=s.options.discord
+  const p=s.discordPrefs
+  display.value=String(p.display)
+  album.checked=p.album
+  button.checked=p.button
+  if(!pending&&document.activeElement!==caption)caption.value=p.caption
+  preview()
+ })
+})()
